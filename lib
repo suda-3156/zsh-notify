@@ -1,4 +1,4 @@
-# vim: set nowrap filetype=zsh:
+# vim: set tabstop=4 shiftwidth=4 expandtab filetype=zsh:
 #
 # Functions shared by the mac and linux implementations.
 
@@ -12,7 +12,7 @@ function current-tty {
     if is-inside-tmux; then
         tmux display-message -p '#{client_tty}'
     else
-        echo $TTY
+        echo "$TTY"
     fi
 }
 
@@ -20,7 +20,8 @@ function current-tty {
 function is-current-tmux-pane-active {
     is-inside-tmux || return 1
 
-    local active_pane_id=$(tmux list-windows -F '#{window_active} #{pane_id}' | grep -i '^1' | awk '{ print $2 }')
+    local active_pane_id
+    active_pane_id=$(tmux list-windows -F '#{window_active} #{pane_id}' | grep -i '^1' | awk '{ print $2 }')
 
     if [[ "$TMUX_PANE" == "$active_pane_id" ]]; then
         return 0
@@ -37,17 +38,17 @@ function notification-title {
     type="$1"
     shift
 
-    zstyle -s ':notify:' "$type"-title title 
+    zstyle -s ':notify:' "$type"-title title
 
     while [[ $# -gt 0 ]]; do
-      k="$1"
-      v="$2"
-      title=$(echo $title | sed "s/#{$k}/$v/")
-      shift
-      shift
+        k="$1"
+        v="$2"
+        title="${title//#{$k/}/$v}"
+        shift
+        shift
     done
 
-    echo $title
+    echo "$title"
 }
 
 # format-time takes a number of seconds as first argument and format it

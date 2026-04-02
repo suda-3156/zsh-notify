@@ -1,10 +1,10 @@
-# vim: set nowrap filetype=zsh:
+# vim: set tabstop=4 shiftwidth=4 expandtab filetype=zsh:
 
 plugin_dir="$(dirname $0:A)"
 
 if [[ "$TERM_PROGRAM" == 'iTerm.app' ]] || [[ "$TERM_PROGRAM" == 'Apple_Terminal' ]] || [[ -n "$ITERM_SESSION_ID" ]] || [[ -n "$TERM_SESSION_ID" ]]; then
     source "$plugin_dir"/applescript/functions
-elif [[ "$DISPLAY" != '' ]] && command -v xdotool > /dev/null 2>&1 &&  command -v wmctrl > /dev/null 2>&1; then
+elif [[ "$DISPLAY" != '' ]] && command -v xdotool > /dev/null 2>&1 && command -v wmctrl > /dev/null 2>&1; then
     source "$plugin_dir"/xdotool/functions
 else
     echo "zsh-notify: unsupported environment" >&2
@@ -42,35 +42,35 @@ function _zsh-notify-expand-command-aliases() {
 }
 
 SKIP_NOTIFY_COMMANDS=(
-  find
-  git
-  fg
-  bat
-  cat
-  lazygit
-  lg
-  man
-  nb
-  nvim
-  ssh
-  vim
-  watch
-  "vagrant ssh"
-  "mise run emulate"
-  "npm run dev"
-  "npm run preview"
-  "npm run server"
-  "npm run start"
-  "pnpm dev"
-  "pnpm run dev"
-  "pnpm run preview"
-  "pnpm run server"
-  "pnpm run start"
-  "yarn run dev"
-  "yarn run preview"
-  "yarn run server"
-  "yarn run start"
-  "gcloud auth application-default login"
+    find
+    git
+    fg
+    bat
+    cat
+    lazygit
+    lg
+    man
+    nb
+    nvim
+    ssh
+    vim
+    watch
+    "vagrant ssh"
+    "mise run emulate"
+    "npm run dev"
+    "npm run preview"
+    "npm run server"
+    "npm run start"
+    "pnpm dev"
+    "pnpm run dev"
+    "pnpm run preview"
+    "pnpm run server"
+    "pnpm run start"
+    "yarn run dev"
+    "yarn run preview"
+    "yarn run server"
+    "yarn run start"
+    "gcloud auth application-default login"
 )
 
 function _zsh-notify-is-command-blacklisted() {
@@ -111,7 +111,7 @@ function _zsh-notify-should-notify() {
     if ((last_status == 0)) || [[ $always_notify_on_failure == "no" ]]; then
         local command_complete_timeout
         zstyle -s ':notify:*' command-complete-timeout command_complete_timeout
-        if (( time_elapsed < command_complete_timeout )); then
+        if ((time_elapsed < command_complete_timeout)); then
             return 3
         fi
     fi
@@ -142,13 +142,17 @@ function zsh-notify-after-command() {
 
     touch "$error_log"
     (
-        (( time_elapsed = EPOCHSECONDS - zsh_notify_start_time ))
+        ((time_elapsed = EPOCHSECONDS - zsh_notify_start_time))
         if _zsh-notify-should-notify "$last_status" "$time_elapsed"; then
             local result
-            result="$(((last_status == 0)) && echo success || echo error)"
+            if ((last_status == 0)); then
+                result="success"
+            else
+                result="error"
+            fi
             "$notifier" "$result" "$time_elapsed" <<< "$zsh_notify_last_command"
         fi
-    )  2>&1 | sed 's/^/zsh-notify: /' >> "$error_log"
+    ) 2>&1 | sed 's/^/zsh-notify: /' >> "$error_log"
 
     unset zsh_notify_last_command zsh_notify_start_time
 
@@ -166,10 +170,10 @@ function zsh-notify-list-sounds() {
     fi
 
     if [[ "$TERM_PROGRAM" == 'iTerm.app' ]] || [[ "$TERM_PROGRAM" == 'Apple_Terminal' ]] || [[ -n "$ITERM_SESSION_ID" ]] || [[ -n "$TERM_SESSION_ID" ]]; then
-        ls /System/Library/Sounds/ | \
-        grep '\.aiff$' | sed 's/\.aiff$//' | \
-        fzf --prompt='Select sound: ' --style=minimal --height=40% --layout=reverse --preview='afplay /System/Library/Sounds/{}.aiff' --preview-window=down,border-top,10% | \
-        xargs -I{} echo "Execute: zstyle ':notify:*' success-sound '{}' or zstyle ':notify:*' error-sound '{}'"
+        ls /System/Library/Sounds/ \
+            | grep '\.aiff$' | sed 's/\.aiff$//' \
+            | fzf --prompt='Select sound: ' --style=minimal --height=40% --layout=reverse --preview='afplay /System/Library/Sounds/{}.aiff' --preview-window=down,border-top,10% \
+            | xargs -I{} echo "Execute: zstyle ':notify:*' success-sound '{}' or zstyle ':notify:*' error-sound '{}'"
     else
         echo "zsh-notify-list-sounds: not supported" >&2
         return
