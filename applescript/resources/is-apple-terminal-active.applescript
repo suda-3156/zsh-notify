@@ -1,25 +1,24 @@
 #!/usr/bin/osascript -ss
-# vim: set tabstop=4 shiftwidth=4 expandtab:
 
 on run ttyName
-    try
-        set ttyName to first item of ttyName
-    on error
-        set ttyName to ""
-    end try
+	try
+		set ttyName to first item of ttyName
+	on error
+		set ttyName to ""
+	end try
 
-    if ttyName is equal to "" then error "Usage: is-apple-terminal-active.applescript TTY"
+	if ttyName is equal to "" then error "Usage: is-apple-terminal-active.applescript TTY"
 
-    tell application id "com.apple.terminal"
-        if frontmost is not true then error "Apple Terminal is not the frontmost application"
+	tell application id "com.apple.terminal"
+		if frontmost is not true then error "Apple Terminal is not the frontmost application"
 
-        -- fun stuff, with 2 tabs in one window AS reports 2 windows with one
-        -- tab each, and all the tabs are frontmost!
-        repeat with t in tabs of (windows whose frontmost is true)
-            if t's tty is equal to ttyName then return
-        end repeat
+		-- fun stuff, with 2 tabs in one window AS reports 2 windows with one
+		-- tab each, and all the tabs are frontmost!
+		repeat with t in tabs of (windows whose frontmost is true)
+			if t's tty is equal to ttyName then return
+		end repeat
 
-        error "Cannot find an active tab for '" & ttyName & "'"
+		error "Cannot find an active tab for '" & ttyName & "'"
 
-    end tell
+	end tell
 end run
