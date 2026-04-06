@@ -38,13 +38,14 @@ zstyle ':notify:*' success-icon ''
 zstyle ':notify:*' error-title 'Command failed (in #{time_elapsed} seconds)'
 zstyle ':notify:*' error-sound 'Basso'
 zstyle ':notify:*' error-icon ''
-zstyle ':notify:*' disable-urgent yes
-zstyle ':notify:*' activate-terminal yes
+zstyle ':notify:*' disable-urgent no
+zstyle ':notify:*' activate-terminal no
 zstyle ':notify:*' always-check-active-window no
 zstyle ':notify:*' check-focus yes
 zstyle ':notify:*' blacklist-regex ''
 zstyle ':notify:*' enable-on-ssh yes
 zstyle ':notify:*' always-notify-on-failure no
+zstyle ':notify:*' show-config-validation yes
 
 # Validate configuration after defaults are set
 _zsh-notify-validate-config

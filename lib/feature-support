@@ -147,9 +147,16 @@ function _zsh-notify-validate-config() {
     
     # Print warnings if any
     if [[ ${#warnings[@]} -gt 0 ]]; then
-        for warning in "${warnings[@]}"; do
-            echo "zsh-notify: warning: $warning" >&2
-        done
+        # Check if validation warnings should be shown
+        local show_validation
+        zstyle -b ':notify:*' show-config-validation show_validation
+        
+        # Default to yes if not set
+        if [[ "$show_validation" != "no" ]]; then
+            for warning in "${warnings[@]}"; do
+                echo "zsh-notify: warning: $warning" >&2
+            done
+        fi
     fi
 }
 
