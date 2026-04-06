@@ -8,7 +8,7 @@ function is-terminal-active() {
     local plugin_dir
 
     zstyle -s ':notify:' plugin-dir plugin_dir
-    source "$plugin_dir"/lib
+    source "$plugin_dir"/lib/utils
 
     # run an AppleScript, selected from ./resources by basename given as the
     # first argument, with all other arguments are positional arguments to the
@@ -65,7 +65,7 @@ function zsh-notify() {
     fi
 
     zstyle -s ':notify:' plugin-dir plugin_dir
-    source "$plugin_dir"/lib
+    source "$plugin_dir"/lib/utils
 
     type="$1"
     time_elapsed="$(format-time "$2")"

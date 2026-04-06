@@ -1,0 +1,187 @@
+# vim: set tabstop=4 shiftwidth=4 expandtab filetype=zsh:
+#
+# Feature support matrix for different terminals and platforms.
+# This defines which features are supported by which terminal/platform combinations.
+
+# Get the current terminal type
+function _zsh-notify-get-terminal-type() {
+    if [[ "$TERM_PROGRAM" == 'iTerm.app' ]] || [[ -n "$ITERM_SESSION_ID" ]]; then
+        echo "iterm2"
+    elif [[ "$TERM_PROGRAM" == 'Apple_Terminal' ]] || [[ -n "$TERM_SESSION_ID" ]]; then
+        echo "apple-terminal"
+    elif [[ "$TERM_PROGRAM" == "ghostty" ]] || [[ -n "$GHOSTTY_RESOURCES_DIR" ]]; then
+        echo "ghostty"
+    elif [[ "$TERM_PROGRAM" == "WezTerm" ]]; then
+        echo "wezterm"
+    elif [[ "$DISPLAY" != '' ]] && command -v xdotool > /dev/null 2>&1 && command -v wmctrl > /dev/null 2>&1; then
+        echo "linux-x11"
+    else
+        echo "unknown"
+    fi
+}
+
+# Get the current platform type
+function _zsh-notify-get-platform() {
+    if [[ "$OSTYPE" == darwin* ]]; then
+        echo "macos"
+    elif [[ "$OSTYPE" == linux* ]]; then
+        echo "linux"
+    else
+        echo "other"
+    fi
+}
+
+# Check if a feature is supported for the current terminal/platform
+# Usage: _zsh-notify-is-feature-supported "feature-name"
+# Returns 0 if fully supported, 1 if not supported, 2 if partially supported
+function _zsh-notify-is-feature-supported() {
+    local feature="$1"
+    local terminal_type platform
+    
+    terminal_type=$(_zsh-notify-get-terminal-type)
+    platform=$(_zsh-notify-get-platform)
+    
+    case "$feature" in
+        activate-terminal)
+            # Fully supported on macOS terminals with AppleScript support
+            if [[ "$platform" == "macos" ]] && [[ "$terminal_type" != "unknown" ]] && [[ "$terminal_type" != "linux-x11" ]]; then
+                # Check if terminal supports TTY detection for specific tab/pane matching
+                if [[ "$terminal_type" == "ghostty" ]] || [[ "$terminal_type" == "wezterm" ]]; then
+                    return 2  # Partial support - can activate window but not verify specific tab/pane
+                else
+                    return 0  # Full support - iTerm2, Apple Terminal
+                fi
+            else
+                return 1  # Not supported
+            fi
+            ;;
+        disable-urgent)
+            # Only supported on Linux with X11
+            [[ "$platform" == "linux" ]] && [[ "$terminal_type" == "linux-x11" ]]
+            ;;
+        sound)
+            # Supported on macOS terminals and Linux with notify-send
+            if [[ "$platform" == "macos" ]]; then
+                [[ "$terminal_type" != "unknown" ]] && [[ "$terminal_type" != "linux-x11" ]]
+            elif [[ "$platform" == "linux" ]]; then
+                command -v notify-send > /dev/null 2>&1
+            else
+                return 1
+            fi
+            ;;
+        icon)
+            # Supported on macOS with terminal-notifier and Linux with notify-send
+            if [[ "$platform" == "macos" ]]; then
+                command -v terminal-notifier > /dev/null 2>&1
+            elif [[ "$platform" == "linux" ]]; then
+                command -v notify-send > /dev/null 2>&1
+            else
+                return 1
+            fi
+            ;;
+        check-focus)
+            # Supported on all platforms where we can detect terminal state
+            [[ "$terminal_type" != "unknown" ]]
+            ;;
+        *)
+            # Unknown feature, assume not supported
+            return 1
+            ;;
+    esac
+}
+
+# Validate current zstyle configuration and warn about unsupported features
+function _zsh-notify-validate-config() {
+    local warnings=()
+    local terminal_type platform
+    
+    terminal_type=$(_zsh-notify-get-terminal-type)
+    platform=$(_zsh-notify-get-platform)
+    
+    # Check activate-terminal
+    if zstyle -t ':notify:*' activate-terminal; then
+        _zsh-notify-is-feature-supported "activate-terminal"
+        local support_level=$?
+        if [[ $support_level -eq 1 ]]; then
+            warnings+=("'activate-terminal' is not supported on $terminal_type ($platform)")
+        elif [[ $support_level -eq 2 ]]; then
+            warnings+=("'activate-terminal' is partially supported on $terminal_type - can activate window but cannot detect specific tab/pane (TTY matching not available via AppleScript)")
+        fi
+    fi
+    
+    # Check disable-urgent
+    local disable_urgent
+    zstyle -s ':notify:*' disable-urgent disable_urgent
+    if [[ "$disable_urgent" == "yes" ]]; then
+        if ! _zsh-notify-is-feature-supported "disable-urgent"; then
+            warnings+=("'disable-urgent' is not supported on $terminal_type ($platform) - only available on Linux with X11")
+        fi
+    fi
+    
+    # Check sound notifications
+    local success_sound error_sound
+    zstyle -s ':notify:*' success-sound success_sound
+    zstyle -s ':notify:*' error-sound error_sound
+    if [[ -n "$success_sound" ]] || [[ -n "$error_sound" ]]; then
+        if ! _zsh-notify-is-feature-supported "sound"; then
+            warnings+=("Sound notifications may not be supported on $terminal_type ($platform)")
+        fi
+    fi
+    
+    # Check icon
+    local success_icon error_icon
+    zstyle -s ':notify:*' success-icon success_icon
+    zstyle -s ':notify:*' error-icon error_icon
+    if [[ -n "$success_icon" ]] || [[ -n "$error_icon" ]]; then
+        if ! _zsh-notify-is-feature-supported "icon"; then
+            warnings+=("Custom icons may not be supported on $terminal_type ($platform)")
+        fi
+    fi
+    
+    # Check check-focus
+    if zstyle -t ':notify:*' check-focus; then
+        if ! _zsh-notify-is-feature-supported "check-focus"; then
+            warnings+=("'check-focus' is not supported on $terminal_type ($platform)")
+        fi
+    fi
+    
+    # Print warnings if any
+    if [[ ${#warnings[@]} -gt 0 ]]; then
+        for warning in "${warnings[@]}"; do
+            echo "zsh-notify: warning: $warning" >&2
+        done
+    fi
+}
+
+# Get a human-readable description of supported features
+function zsh-notify-list-supported-features() {
+    local terminal_type platform
+    
+    terminal_type=$(_zsh-notify-get-terminal-type)
+    platform=$(_zsh-notify-get-platform)
+    
+    echo "Terminal: $terminal_type"
+    echo "Platform: $platform"
+    echo ""
+    echo "Supported features:"
+    
+    local features=(
+        "activate-terminal"
+        "disable-urgent"
+        "sound"
+        "icon"
+        "check-focus"
+    )
+    
+    for feature in "${features[@]}"; do
+        _zsh-notify-is-feature-supported "$feature"
+        local support_level=$?
+        if [[ $support_level -eq 0 ]]; then
+            echo "  ✓ $feature"
+        elif [[ $support_level -eq 2 ]]; then
+            echo "  ~ $feature (partial support)"
+        else
+            echo "  ✗ $feature"
+        fi
+    done
+}

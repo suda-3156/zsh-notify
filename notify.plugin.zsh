@@ -2,6 +2,9 @@
 
 plugin_dir="$(dirname $0:A)"
 
+# Source feature support functions
+source "$plugin_dir"/lib/feature-support
+
 # Check if running on a supported macOS terminal
 function _zsh-notify-is-macos-terminal() {
     # Check environment variables for each terminal
@@ -35,13 +38,16 @@ zstyle ':notify:*' success-icon ''
 zstyle ':notify:*' error-title 'Command failed (in #{time_elapsed} seconds)'
 zstyle ':notify:*' error-sound 'Basso'
 zstyle ':notify:*' error-icon ''
-zstyle ':notify:*' disable-urgent no
-zstyle ':notify:*' activate-terminal no
+zstyle ':notify:*' disable-urgent yes
+zstyle ':notify:*' activate-terminal yes
 zstyle ':notify:*' always-check-active-window no
 zstyle ':notify:*' check-focus yes
 zstyle ':notify:*' blacklist-regex ''
 zstyle ':notify:*' enable-on-ssh yes
 zstyle ':notify:*' always-notify-on-failure no
+
+# Validate configuration after defaults are set
+_zsh-notify-validate-config
 
 unset plugin_dir
 
