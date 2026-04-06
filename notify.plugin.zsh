@@ -2,7 +2,18 @@
 
 plugin_dir="$(dirname $0:A)"
 
-if [[ "$TERM_PROGRAM" == 'iTerm.app' ]] || [[ "$TERM_PROGRAM" == 'Apple_Terminal' ]] || [[ -n "$ITERM_SESSION_ID" ]] || [[ -n "$TERM_SESSION_ID" ]]; then
+# Check if running on a supported macOS terminal
+function _zsh-notify-is-macos-terminal() {
+    # Check environment variables for each terminal
+    [[ -n "$ITERM_SESSION_ID" ]] \
+        || [[ "$TERM_PROGRAM" == "iTerm.app" ]] \
+        || [[ -n "$GHOSTTY_RESOURCES_DIR" ]] \
+        || [[ "$TERM_PROGRAM" == "ghostty" ]] \
+        || [[ -n "$TERM_SESSION_ID" ]] \
+        || [[ "$TERM_PROGRAM" == "Apple_Terminal" ]]
+}
+
+if _zsh-notify-is-macos-terminal; then
     source "$plugin_dir"/applescript/functions
 elif [[ "$DISPLAY" != '' ]] && command -v xdotool > /dev/null 2>&1 && command -v wmctrl > /dev/null 2>&1; then
     source "$plugin_dir"/xdotool/functions
@@ -169,7 +180,7 @@ function zsh-notify-list-sounds() {
         return
     fi
 
-    if [[ "$TERM_PROGRAM" == 'iTerm.app' ]] || [[ "$TERM_PROGRAM" == 'Apple_Terminal' ]] || [[ -n "$ITERM_SESSION_ID" ]] || [[ -n "$TERM_SESSION_ID" ]]; then
+    if _zsh-notify-is-macos-terminal; then
         ls /System/Library/Sounds/ \
             | grep '\.aiff$' | sed 's/\.aiff$//' \
             | fzf --prompt='Select sound: ' --style=minimal --height=40% --layout=reverse --preview='afplay /System/Library/Sounds/{}.aiff' --preview-window=down,border-top,10% \
