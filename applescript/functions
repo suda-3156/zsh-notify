@@ -32,6 +32,8 @@ function is-terminal-active() {
             term=apple-terminal
         elif [[ "$TERM_PROGRAM" == "ghostty" ]] || [[ -n "$GHOSTTY_RESOURCES_DIR" ]]; then
             term=ghostty
+        elif [[ "$TERM_PROGRAM" == "WezTerm" ]]; then
+            term=wezterm
         else
             return 2
         fi
@@ -80,6 +82,8 @@ function zsh-notify() {
         app_id="com.apple.terminal"
     elif [[ "$TERM_PROGRAM" == "ghostty" ]] || [[ -n "$GHOSTTY_RESOURCES_DIR" ]]; then
         app_id="com.mitchellh.ghostty"
+    elif [[ "$TERM_PROGRAM" == "WezTerm" ]]; then
+        app_id="com.github.wez.wezterm"
     fi
 
     app_id_option=()

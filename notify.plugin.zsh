@@ -10,6 +10,7 @@ function _zsh-notify-is-macos-terminal() {
         || [[ -n "$GHOSTTY_RESOURCES_DIR" ]] \
         || [[ "$TERM_PROGRAM" == "ghostty" ]] \
         || [[ -n "$TERM_SESSION_ID" ]] \
+        || [[ "$TERM_PROGRAM" == "WezTerm" ]] \
         || [[ "$TERM_PROGRAM" == "Apple_Terminal" ]]
 }
 
