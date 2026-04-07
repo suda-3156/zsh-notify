@@ -30,7 +30,7 @@ zstyle ':notify:*' plugin-dir "$plugin_dir"
 zstyle ':notify:*' command-complete-timeout 10
 zstyle ':notify:*' error-log /dev/stderr
 zstyle ':notify:*' notifier zsh-notify
-zstyle ':notify:*' expire-time 0
+zstyle ':notify:*' expire-time 1000
 zstyle ':notify:*' app-name ''
 zstyle ':notify:*' success-title 'Command succeeded (in #{time_elapsed} seconds)'
 zstyle ':notify:*' success-sound 'Submarine'
@@ -61,42 +61,24 @@ function _zsh-notify-expand-command-aliases() {
     unset 'functions[__expand-aliases-tmp]'
 }
 
-SKIP_NOTIFY_COMMANDS=(
-    find
-    git
-    fg
-    bat
-    cat
-    lazygit
-    lg
-    man
-    nb
-    nvim
-    ssh
-    vim
-    watch
-    "vagrant ssh"
-    "mise run emulate"
-    "npm run dev"
-    "npm run preview"
-    "npm run server"
-    "npm run start"
-    "pnpm dev"
-    "pnpm run dev"
-    "pnpm run preview"
-    "pnpm run server"
-    "pnpm run start"
-    "yarn run dev"
-    "yarn run preview"
-    "yarn run server"
-    "yarn run start"
-    "gcloud auth application-default login"
+ZSH_NOTIFY_SKIP_NOTIFY_COMMANDS=(
+    "find"
+    "git"
+    "fg"
+    "bat"
+    "cat"
+    "lazygit"
+    "lg"
+    "man"
+    "nvim"
+    "ssh"
+    "vim"
 )
 
 function _zsh-notify-is-command-blacklisted() {
     local cmd
     cmd="$(_zsh-notify-expand-command-aliases "$zsh_notify_last_command")"
-    for skip_cmd in "${SKIP_NOTIFY_COMMANDS[@]}"; do
+    for skip_cmd in "${ZSH_NOTIFY_SKIP_NOTIFY_COMMANDS[@]}"; do
         if [[ "$cmd" == "$skip_cmd" || "$cmd" == "$skip_cmd"* ]]; then
             return 0
         fi

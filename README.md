@@ -13,6 +13,37 @@ Changes from the original [marzocchi/zsh-notify](https://github.com/marzocchi/zs
 - Support WezTerm and Ghostty
 - Notify if the configuration is not available in the environment
 - Set tmux's `window_bell_flag` to `1` when notifying in tmux
+- CLI entry point for programmatic notifications
+
+### Custom configuration
+
+```zsh
+# In your .zshrc, after loading this plugin
+
+# Minimum time (seconds) before notification triggers
+zstyle ':notify:*' command-complete-timeout 15 # default: 10
+
+# Custom notification titles (use #{time_elapsed} for elapsed time)
+zstyle ':notify:*' success-title "Done in #{time_elapsed}s!"
+zstyle ':notify:*' error-title "Failed (#{time_elapsed}s)"
+
+# Sounds (file path or macOS sound name)
+zstyle ':notify:*' success-sound "Glass"
+zstyle ':notify:*' error-sound "Basso"
+
+# Extra features of this fork
+# Suppress unsupported features
+zstyle ':notify:*' show-config-validation yes
+
+# Disable tmux's bell flag support (default: yes)
+zstyle ':notify:*' tmux-bell no
+
+# Black list commands
+zstyle ':notify:*' blacklist-regex 'find|git|docker'
+
+# And you can clear the default black list by initializing the array
+ZSH_NOTIFY_SKIP_NOTIFY_COMMANDS=()
+```
 
 Supported terminals
 ---
