@@ -43,7 +43,7 @@ function notification-title {
     while [[ $# -gt 0 ]]; do
         k="$1"
         v="$2"
-        title="${title//#{$k/}/$v}"
+        title="${title//\#{$k\}/$v}"
         shift
         shift
     done
