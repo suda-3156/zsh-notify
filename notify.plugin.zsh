@@ -46,6 +46,7 @@ zstyle ':notify:*' blacklist-regex ''
 zstyle ':notify:*' enable-on-ssh yes
 zstyle ':notify:*' always-notify-on-failure no
 zstyle ':notify:*' show-config-validation yes
+zstyle ':notify:*' tmux-bell yes
 
 # Validate configuration after defaults are set
 _zsh-notify-validate-config

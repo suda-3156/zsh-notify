@@ -12,6 +12,7 @@ Changes from the original [marzocchi/zsh-notify](https://github.com/marzocchi/zs
 - Changed some default configs
 - Support WezTerm and Ghostty
 - Notify if the configuration is not available in the environment
+- Set tmux's `window_bell_flag` to `1` when notifying in tmux
 
 Supported terminals
 ---

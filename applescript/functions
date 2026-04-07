@@ -108,4 +108,9 @@ function zsh-notify() {
     if zstyle -t ':notify:' activate-terminal; then
         osascript <<< "tell app id \"$app_id\" to activate" 1> /dev/null
     fi
+
+    # Trigger tmux bell if inside tmux and enabled
+    if zstyle -t ':notify:' tmux-bell && is-inside-tmux; then
+        printf "\a"
+    fi
 }
