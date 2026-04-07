@@ -51,7 +51,7 @@ function is-terminal-active() {
     fi
 }
 
-function zsh-notify() {
+function notifier-zsh-notify() {
     local message title time_elapsed type app_id app_id_option sound_option
 
     if ! command -v terminal-notifier > /dev/null 2>&1; then
@@ -60,7 +60,7 @@ function zsh-notify() {
     fi
 
     if [[ $# -lt 2 ]]; then
-        echo usage: zsh-notify TYPE TIME_ELAPSED 1>&2
+        echo usage: notifier-zsh-notify TYPE TIME_ELAPSED 1>&2
         return 1
     fi
 

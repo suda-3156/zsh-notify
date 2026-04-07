@@ -1,0 +1,284 @@
+#!/usr/bin/env zsh
+# vim: set tabstop=4 shiftwidth=4 expandtab filetype=zsh:
+#
+# CLI entry point for zsh-notify
+# Allows sending notifications programmatically from scripts, hooks, etc.
+
+# Get the script directory and plugin directory
+script_dir="${0:A:h}"
+plugin_dir="${script_dir:h}"
+
+# Source required libraries
+source "$plugin_dir"/lib/feature-support
+source "$plugin_dir"/lib/utils
+
+# Detect platform and load appropriate functions
+function _load_notifier() {
+    if [[ "$OSTYPE" == darwin* ]]; then
+        # macOS - check if any supported terminal
+        if [[ -n "$ITERM_SESSION_ID" ]] \
+            || [[ "$TERM_PROGRAM" == "iTerm.app" ]] \
+            || [[ -n "$GHOSTTY_RESOURCES_DIR" ]] \
+            || [[ "$TERM_PROGRAM" == "ghostty" ]] \
+            || [[ -n "$TERM_SESSION_ID" ]] \
+            || [[ "$TERM_PROGRAM" == "WezTerm" ]] \
+            || [[ "$TERM_PROGRAM" == "Apple_Terminal" ]]; then
+            source "$plugin_dir"/applescript/functions
+            return 0
+        fi
+        # Even if not in a terminal, try to use terminal-notifier directly
+        if command -v terminal-notifier > /dev/null 2>&1; then
+            source "$plugin_dir"/applescript/functions
+            return 0
+        fi
+    elif [[ "$DISPLAY" != '' ]] && command -v notify-send > /dev/null 2>&1; then
+        # Linux with X11 and notify-send
+        source "$plugin_dir"/xdotool/functions
+        return 0
+    fi
+    
+    echo "Error: No supported notification system found" >&2
+    echo "  macOS: Install terminal-notifier (brew install terminal-notifier)" >&2
+    echo "  Linux: Install notify-send (usually in libnotify package)" >&2
+    return 1
+}
+
+# Set default zstyles
+function _set_defaults() {
+    zstyle ':notify:*' plugin-dir "$plugin_dir"
+    zstyle ':notify:*' command-complete-timeout 10
+    zstyle ':notify:*' error-log /dev/stderr
+    zstyle ':notify:*' notifier zsh-notify
+    zstyle ':notify:*' expire-time 1000
+    zstyle ':notify:*' app-name ''
+    zstyle ':notify:*' success-title 'Command succeeded (in #{time_elapsed} seconds)'
+    zstyle ':notify:*' success-sound 'Submarine'
+    zstyle ':notify:*' success-icon ''
+    zstyle ':notify:*' error-title 'Command failed (in #{time_elapsed} seconds)'
+    zstyle ':notify:*' error-sound 'Basso'
+    zstyle ':notify:*' error-icon ''
+    zstyle ':notify:*' disable-urgent no
+    zstyle ':notify:*' activate-terminal no
+    zstyle ':notify:*' tmux-bell no
+}
+
+function show_usage() {
+    cat <<'USAGE_EOF'
+Usage: zsh-notify [OPTIONS] [--] MESSAGE
+
+Send a desktop notification programmatically.
+
+OPTIONS:
+    -t, --type TYPE           Notification type: success or error (default: success)
+    -T, --title TITLE         Custom notification title
+    -e, --elapsed SECONDS     Time elapsed in seconds (default: 0)
+    -s, --sound SOUND         Sound to play (file path or macOS sound name)
+    -i, --icon ICON           Icon to display (file path or URL on macOS)
+    -a, --activate            Activate terminal after notification (macOS only)
+    -u, --urgent              Set urgent flag (Linux only)
+    -m, --message MESSAGE     Message text (alternative to stdin/positional arg)
+    -h, --help                Show this help message
+
+EXAMPLES:
+    # Basic notification
+    zsh-notify "Build completed"
+    
+    # Success notification with custom title and sound
+    zsh-notify -t success -T "Tests passed" -s Glass "All 42 tests passed"
+    
+    # Error notification with elapsed time
+    zsh-notify -t error -e 120 "Build failed: syntax error"
+    
+    # From stdin (useful in pipes)
+    echo "Deployment complete" | zsh-notify -t success -e 300
+    
+    # Git hook example
+    zsh-notify -t success -T "Git push complete" "Pushed to origin/main"
+    
+    # With custom icon
+    zsh-notify -i /path/to/icon.png "Download complete"
+
+CONFIGURATION:
+    The CLI respects zstyle configuration from ~/.zshrc:
+    
+    zstyle ':notify:*' success-sound "Glass"
+    zstyle ':notify:*' error-sound "Basso"
+    zstyle ':notify:*' success-icon "/path/to/icon.png"
+    zstyle ':notify:*' activate-terminal yes
+
+EXIT STATUS:
+    0    Notification sent successfully
+    1    Error occurred (missing dependencies, invalid arguments, etc.)
+USAGE_EOF
+}
+
+# Parse command-line arguments
+function parse_args() {
+    local type="success"
+    local title=""
+    local elapsed=0
+    local sound=""
+    local icon=""
+    local activate=0
+    local urgent=0
+    local message=""
+    
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            -h|--help)
+                show_usage
+                exit 0
+                ;;
+            -t|--type)
+                shift
+                if [[ $# -eq 0 ]]; then
+                    echo "Error: --type requires an argument" >&2
+                    exit 1
+                fi
+                type="$1"
+                if [[ "$type" != "success" && "$type" != "error" ]]; then
+                    echo "Error: type must be 'success' or 'error'" >&2
+                    exit 1
+                fi
+                shift
+                ;;
+            -T|--title)
+                shift
+                if [[ $# -eq 0 ]]; then
+                    echo "Error: --title requires an argument" >&2
+                    exit 1
+                fi
+                title="$1"
+                shift
+                ;;
+            -e|--elapsed)
+                shift
+                if [[ $# -eq 0 ]]; then
+                    echo "Error: --elapsed requires an argument" >&2
+                    exit 1
+                fi
+                elapsed="$1"
+                if ! [[ "$elapsed" =~ ^[0-9]+$ ]]; then
+                    echo "Error: elapsed time must be a non-negative integer" >&2
+                    exit 1
+                fi
+                shift
+                ;;
+            -s|--sound)
+                shift
+                if [[ $# -eq 0 ]]; then
+                    echo "Error: --sound requires an argument" >&2
+                    exit 1
+                fi
+                sound="$1"
+                shift
+                ;;
+            -i|--icon)
+                shift
+                if [[ $# -eq 0 ]]; then
+                    echo "Error: --icon requires an argument" >&2
+                    exit 1
+                fi
+                icon="$1"
+                shift
+                ;;
+            -a|--activate)
+                activate=1
+                shift
+                ;;
+            -u|--urgent)
+                urgent=1
+                shift
+                ;;
+            -m|--message)
+                shift
+                if [[ $# -eq 0 ]]; then
+                    echo "Error: --message requires an argument" >&2
+                    exit 1
+                fi
+                message="$1"
+                shift
+                ;;
+            --)
+                shift
+                break
+                ;;
+            -*)
+                echo "Error: Unknown option: $1" >&2
+                echo "Use --help for usage information" >&2
+                exit 1
+                ;;
+            *)
+                # First non-option argument is the message
+                break
+                ;;
+        esac
+    done
+    
+    # Get message from remaining arguments or stdin
+    if [[ -z "$message" ]]; then
+        if [[ $# -gt 0 ]]; then
+            message="$*"
+        elif [[ ! -t 0 ]]; then
+            # Read from stdin if available
+            message=$(<&0)
+        fi
+    fi
+    
+    if [[ -z "$message" ]]; then
+        echo "Error: No message provided" >&2
+        echo "Use --help for usage information" >&2
+        exit 1
+    fi
+    
+    # Export parsed values
+    NOTIFY_TYPE="$type"
+    NOTIFY_TITLE="$title"
+    NOTIFY_ELAPSED="$elapsed"
+    NOTIFY_SOUND="$sound"
+    NOTIFY_ICON="$icon"
+    NOTIFY_ACTIVATE="$activate"
+    NOTIFY_URGENT="$urgent"
+    NOTIFY_MESSAGE="$message"
+}
+
+# Main function
+function main() {
+    # Set defaults
+    _set_defaults
+    
+    # Parse arguments
+    parse_args "$@"
+    
+    # Load notifier
+    if ! _load_notifier; then
+        exit 1
+    fi
+    
+    # Override zstyles with CLI options
+    if [[ -n "$NOTIFY_TITLE" ]]; then
+        zstyle ':notify:*' "${NOTIFY_TYPE}-title" "$NOTIFY_TITLE"
+    fi
+    
+    if [[ -n "$NOTIFY_SOUND" ]]; then
+        zstyle ':notify:*' "${NOTIFY_TYPE}-sound" "$NOTIFY_SOUND"
+    fi
+    
+    if [[ -n "$NOTIFY_ICON" ]]; then
+        zstyle ':notify:*' "${NOTIFY_TYPE}-icon" "$NOTIFY_ICON"
+    fi
+    
+    if [[ "$NOTIFY_ACTIVATE" -eq 1 ]]; then
+        zstyle ':notify:*' activate-terminal yes
+    fi
+    
+    if [[ "$NOTIFY_URGENT" -eq 0 ]]; then
+        zstyle ':notify:*' disable-urgent yes
+    fi
+    
+    # Send notification using the internal notifier function
+    notifier-zsh-notify "$NOTIFY_TYPE" "$NOTIFY_ELAPSED" <<< "$NOTIFY_MESSAGE"
+}
+
+# Run main
+main "$@"

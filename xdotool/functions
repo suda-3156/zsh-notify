@@ -34,7 +34,7 @@ is-terminal-active() {
     fi
 }
 
-function zsh-notify() {
+function notifier-zsh-notify() {
     local message type time_elapsed title icon
 
     if ! command -v notify-send > /dev/null 2>&1; then
@@ -43,7 +43,7 @@ function zsh-notify() {
     fi
 
     if [[ $# -lt 2 ]]; then
-        echo usage: notifier TYPE TIME_ELAPSED 1>&2
+        echo usage: notifier-zsh-notify TYPE TIME_ELAPSED 1>&2
         return 1
     fi
 

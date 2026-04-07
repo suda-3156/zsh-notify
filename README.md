@@ -45,6 +45,38 @@ zstyle ':notify:*' blacklist-regex 'find|git|docker'
 ZSH_NOTIFY_SKIP_NOTIFY_COMMANDS=()
 ```
 
+### CLI Usage
+
+In addition to automatic notifications for long-running commands, you can send notifications programmatically using the `zsh-notify` CLI:
+
+```bash
+# Basic notification
+zsh-notify "Build completed"
+
+# Success notification with custom title and sound
+zsh-notify -t success -T "Tests passed" -s Glass "All 42 tests passed"
+
+# Error notification with elapsed time
+zsh-notify -t error -e 120 "Build failed: syntax error"
+
+# From stdin (useful in pipes)
+echo "Deployment complete" | zsh-notify -t success -e 300
+
+# With custom icon
+zsh-notify -i /path/to/icon.png "Download complete"
+```
+
+**Available options:**
+- `-t, --type TYPE` - Notification type: `success` or `error` (default: success)
+- `-T, --title TITLE` - Custom notification title
+- `-e, --elapsed SECONDS` - Time elapsed in seconds (default: 0)
+- `-s, --sound SOUND` - Sound to play (file path or macOS sound name)
+- `-i, --icon ICON` - Icon to display (file path or URL on macOS)
+- `-a, --activate` - Activate terminal after notification (macOS only)
+- `-u, --urgent` - Set urgent flag (Linux only)
+- `-m, --message MESSAGE` - Message text (alternative to positional arg)
+- `-h, --help` - Show help message
+
 Supported terminals
 ---
 

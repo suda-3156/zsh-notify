@@ -2,6 +2,11 @@
 
 plugin_dir="$(dirname $0:A)"
 
+# Add CLI to PATH if not already present
+if [[ -d "$plugin_dir/bin" ]] && [[ ":$PATH:" != *":$plugin_dir/bin:"* ]]; then
+    export PATH="$plugin_dir/bin:$PATH"
+fi
+
 # Source feature support functions
 source "$plugin_dir"/lib/feature-support
 
@@ -29,7 +34,7 @@ fi
 zstyle ':notify:*' plugin-dir "$plugin_dir"
 zstyle ':notify:*' command-complete-timeout 10
 zstyle ':notify:*' error-log /dev/stderr
-zstyle ':notify:*' notifier zsh-notify
+zstyle ':notify:*' notifier notifier-zsh-notify
 zstyle ':notify:*' expire-time 1000
 zstyle ':notify:*' app-name ''
 zstyle ':notify:*' success-title 'Command succeeded (in #{time_elapsed} seconds)'
