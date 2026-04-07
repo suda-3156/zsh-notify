@@ -277,7 +277,12 @@ function main() {
     fi
     
     # Send notification using the internal notifier function
-    notifier-zsh-notify "$NOTIFY_TYPE" "$NOTIFY_ELAPSED" <<< "$NOTIFY_MESSAGE"
+    # For CLI usage, exit status defaults to 0 for success, 1 for error
+    local exit_status=0
+    if [[ "$NOTIFY_TYPE" == "error" ]]; then
+        exit_status=1
+    fi
+    notifier-zsh-notify "$NOTIFY_TYPE" "$NOTIFY_ELAPSED" "$exit_status" <<< "$NOTIFY_MESSAGE"
 }
 
 # Run main

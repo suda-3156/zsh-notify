@@ -1,0 +1,124 @@
+# vim: set tabstop=4 shiftwidth=4 expandtab filetype=zsh:
+#
+# Hook system for zsh-notify
+# Allows users to register custom functions to be called when notifications are sent
+
+# Array to store registered hook functions
+typeset -ga ZSH_NOTIFY_HOOKS
+
+# Register a hook function to be called when a notification is sent
+# Usage: zsh-notify-register-hook function_name
+# 
+# Hook functions receive the following arguments:
+#   $1 - notification type ("success" or "error")
+#   $2 - time elapsed (raw seconds)
+#   $3 - formatted time (e.g., "2m 30s")
+#   $4 - notification title
+#   $5 - command that was executed
+#   $6 - exit status of the command
+#
+# Example:
+#   my-notification-hook() {
+#       local type=$1 elapsed=$2 formatted_time=$3 title=$4 command=$5 exit_status=$6
+#       echo "[$type] $command (took $formatted_time)" >> ~/notify.log
+#   }
+#   zsh-notify-register-hook my-notification-hook
+function zsh-notify-register-hook() {
+    if [[ $# -eq 0 ]]; then
+        echo "zsh-notify-register-hook: missing hook function name" >&2
+        return 1
+    fi
+
+    local hook_name="$1"
+
+    # Check if the function exists
+    if ! typeset -f "$hook_name" > /dev/null; then
+        echo "zsh-notify-register-hook: function '$hook_name' not found" >&2
+        return 1
+    fi
+
+    # Check if hook is already registered
+    for existing_hook in "${ZSH_NOTIFY_HOOKS[@]}"; do
+        if [[ "$existing_hook" == "$hook_name" ]]; then
+            echo "zsh-notify-register-hook: hook '$hook_name' is already registered" >&2
+            return 1
+        fi
+    done
+
+    # Register the hook
+    ZSH_NOTIFY_HOOKS+=("$hook_name")
+    return 0
+}
+
+# Unregister a hook function
+# Usage: zsh-notify-unregister-hook function_name
+function zsh-notify-unregister-hook() {
+    if [[ $# -eq 0 ]]; then
+        echo "zsh-notify-unregister-hook: missing hook function name" >&2
+        return 1
+    fi
+
+    local hook_name="$1"
+    local new_hooks=()
+
+    # Filter out the hook to remove
+    for existing_hook in "${ZSH_NOTIFY_HOOKS[@]}"; do
+        if [[ "$existing_hook" != "$hook_name" ]]; then
+            new_hooks+=("$existing_hook")
+        fi
+    done
+
+    # Check if anything was removed
+    if [[ ${#new_hooks[@]} -eq ${#ZSH_NOTIFY_HOOKS[@]} ]]; then
+        echo "zsh-notify-unregister-hook: hook '$hook_name' not found" >&2
+        return 1
+    fi
+
+    ZSH_NOTIFY_HOOKS=("${new_hooks[@]}")
+    return 0
+}
+
+# List all registered hooks
+# Usage: zsh-notify-list-hooks
+function zsh-notify-list-hooks() {
+    if [[ ${#ZSH_NOTIFY_HOOKS[@]} -eq 0 ]]; then
+        echo "No hooks registered"
+        return 0
+    fi
+
+    echo "Registered notification hooks:"
+    for hook in "${ZSH_NOTIFY_HOOKS[@]}"; do
+        echo "  - $hook"
+    done
+}
+
+# Clear all registered hooks
+# Usage: zsh-notify-clear-hooks
+function zsh-notify-clear-hooks() {
+    ZSH_NOTIFY_HOOKS=()
+    echo "All hooks cleared"
+}
+
+# Internal function to execute all registered hooks
+# This is called by the notification system
+# Usage: _zsh-notify-run-hooks type time_elapsed formatted_time title command exit_status
+function _zsh-notify-run-hooks() {
+    if [[ ${#ZSH_NOTIFY_HOOKS[@]} -eq 0 ]]; then
+        return 0
+    fi
+
+    local type="$1"
+    local time_elapsed="$2"
+    local formatted_time="$3"
+    local title="$4"
+    local command="$5"
+    local exit_status="$6"
+
+    for hook in "${ZSH_NOTIFY_HOOKS[@]}"; do
+        # Run hook in a subshell to prevent it from affecting the main shell
+        # Ignore errors from hooks to prevent them from breaking notifications
+        (
+            "$hook" "$type" "$time_elapsed" "$formatted_time" "$title" "$command" "$exit_status"
+        ) 2>&1 | sed 's/^/zsh-notify-hook: /' || true
+    done
+}

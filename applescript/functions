@@ -52,15 +52,15 @@ function is-terminal-active() {
 }
 
 function notifier-zsh-notify() {
-    local message title time_elapsed type app_id app_id_option sound_option
+    local message title time_elapsed time_elapsed_raw type app_id app_id_option sound_option exit_status
 
     if ! command -v terminal-notifier > /dev/null 2>&1; then
         echo cannot find terminal-notifier in \$PATH 1>&2
         return 1
     fi
 
-    if [[ $# -lt 2 ]]; then
-        echo usage: notifier-zsh-notify TYPE TIME_ELAPSED 1>&2
+    if [[ $# -lt 3 ]]; then
+        echo usage: notifier-zsh-notify TYPE TIME_ELAPSED EXIT_STATUS 1>&2
         return 1
     fi
 
@@ -68,7 +68,9 @@ function notifier-zsh-notify() {
     source "$plugin_dir"/lib/utils
 
     type="$1"
-    time_elapsed="$(format-time "$2")"
+    time_elapsed_raw="$2"
+    exit_status="$3"
+    time_elapsed="$(format-time "$time_elapsed_raw")"
     message=$(<&0)
 
     zstyle -s ':notify:' "$type"-sound notification_sound
@@ -113,4 +115,7 @@ function notifier-zsh-notify() {
     if zstyle -t ':notify:' tmux-bell && is-inside-tmux; then
         printf "\a"
     fi
+
+    # Run registered hooks
+    _zsh-notify-run-hooks "$type" "$time_elapsed_raw" "$time_elapsed" "$title" "$message" "$exit_status"
 }

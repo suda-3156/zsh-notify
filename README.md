@@ -14,6 +14,7 @@ Changes from the original [marzocchi/zsh-notify](https://github.com/marzocchi/zs
 - Notify if the configuration is not available in the environment
 - Set tmux's `window_bell_flag` to `1` when notifying in tmux
 - CLI entry point for programmatic notifications
+- Hook system for custom notification handling
 
 ### Custom configuration
 
@@ -21,7 +22,7 @@ Changes from the original [marzocchi/zsh-notify](https://github.com/marzocchi/zs
 # In your .zshrc, after loading this plugin
 
 # Minimum time (seconds) before notification triggers
-zstyle ':notify:*' command-complete-timeout 15 # default: 10
+zstyle ':notify:' command-complete-timeout 15 # default: 10
 
 # Custom notification titles (use #{time_elapsed} for elapsed time)
 zstyle ':notify:*' success-title "Done in #{time_elapsed}s!"
@@ -76,6 +77,57 @@ zsh-notify -i /path/to/icon.png "Download complete"
 - `-u, --urgent` - Set urgent flag (Linux only)
 - `-m, --message MESSAGE` - Message text (alternative to positional arg)
 - `-h, --help` - Show help message
+
+### Notification Hooks
+
+You can register custom functions to be called whenever a notification is sent. This allows you to extend zsh-notify with custom behavior like logging, sending notifications to other systems, or triggering additional actions.
+
+**Hook Function Signature:**
+
+Your hook function will receive the following arguments:
+1. `$1` - Notification type: `"success"` or `"error"`
+2. `$2` - Time elapsed in seconds (raw number)
+3. `$3` - Formatted time string (e.g., `"2m 30s"`, `"1:45:30"`)
+4. `$4` - Notification title
+5. `$5` - Command that was executed
+6. `$6` - Exit status of the command
+
+**Example: Logging to a file**
+
+```zsh
+# Define a hook function
+my-notification-logger() {
+    local type=$1
+    local elapsed=$2
+    local formatted_time=$3
+    local title=$4
+    local command=$5
+    local exit_status=$6
+
+    echo "$(date '+%Y-%m-%d %H:%M:%S') [$type] $command (${formatted_time}, exit: $exit_status)" >> ~/.zsh-notify.log
+}
+
+# Register the hook
+zsh-notify-register-hook my-notification-logger
+```
+
+**Hook Management Commands:**
+
+```zsh
+# Register a hook
+zsh-notify-register-hook function_name
+
+# Unregister a hook
+zsh-notify-unregister-hook function_name
+
+# List all registered hooks
+zsh-notify-list-hooks
+
+# Clear all hooks
+zsh-notify-clear-hooks
+```
+
+---
 
 Supported terminals
 ---

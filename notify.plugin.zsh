@@ -10,6 +10,9 @@ fi
 # Source feature support functions
 source "$plugin_dir"/lib/feature-support
 
+# Source hook system
+source "$plugin_dir"/lib/hooks
+
 # Check if running on a supported macOS terminal
 function _zsh-notify-is-macos-terminal() {
     # Check environment variables for each terminal
@@ -157,7 +160,7 @@ function zsh-notify-after-command() {
             else
                 result="error"
             fi
-            "$notifier" "$result" "$time_elapsed" <<< "$zsh_notify_last_command"
+            "$notifier" "$result" "$time_elapsed" "$last_status" <<< "$zsh_notify_last_command"
         fi
     ) 2>&1 | sed 's/^/zsh-notify: /' >> "$error_log"
 
