@@ -11,13 +11,13 @@ on run ttyName
 
 	tell application id "com.mitchellh.ghostty"
 		if frontmost is not true then error "Ghostty is not the frontmost application"
-		
+
 		-- Ghostty has AppleScript support as of v1.3.0, but TTY information
 		-- is not directly exposed via the AppleScript dictionary.
 		-- The 'name' property might contain TTY info, but we'll use working directory
 		-- matching as a heuristic to identify the correct terminal.
 		-- For now, we just verify that Ghostty is frontmost, similar to early Terminal.app
-		
+
 		-- Get the focused terminal of the selected tab in the front window
 		try
 			set currentTerm to focused terminal of selected tab of front window
@@ -27,5 +27,7 @@ on run ttyName
 			error "Cannot find active terminal: " & errMsg
 		end try
 	end tell
+
+	return
 
 end run
