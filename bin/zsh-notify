@@ -11,6 +11,7 @@ plugin_dir="${script_dir:h}"
 # Source required libraries
 source "$plugin_dir"/lib/feature-support
 source "$plugin_dir"/lib/utils
+source "$plugin_dir"/lib/hooks
 
 # Detect platform and load appropriate functions
 function _load_notifier() {
