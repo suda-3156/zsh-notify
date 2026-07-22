@@ -24,9 +24,10 @@ Changes from the original [marzocchi/zsh-notify](https://github.com/marzocchi/zs
 # Minimum time (seconds) before notification triggers
 zstyle ':notify:' command-complete-timeout 15 # default: 10
 
-# Custom notification titles (use #{time_elapsed} for elapsed time)
-zstyle ':notify:*' success-title "Done in #{time_elapsed}s!"
-zstyle ':notify:*' error-title "Failed (#{time_elapsed}s)"
+# Custom notification titles (use #{time_elapsed} for elapsed time,
+# formatted as e.g. "2s", "01:23" or "01:02:03")
+zstyle ':notify:*' success-title "Done in #{time_elapsed}!"
+zstyle ':notify:*' error-title "Failed (#{time_elapsed})"
 
 # Sounds (file path or macOS sound name)
 zstyle ':notify:*' success-sound "Glass"
@@ -177,10 +178,11 @@ sourcing `notify.plugin.zsh`.
         zstyle ':notify:*' error-title "Command failed"
         zstyle ':notify:*' success-title "Command finished"
 
-    The string `#{time_elapsed}` will be replaced with the command run time.
+    The string `#{time_elapsed}` will be replaced with the command run time,
+    formatted as `2s`, `01:23` or `01:02:03` depending on its length.
 
-        zstyle ':notify:*' error-title "Command failed (in #{time_elapsed} seconds)"
-        zstyle ':notify:*' success-title "Command finished (in #{time_elapsed} seconds)"
+        zstyle ':notify:*' error-title "Command failed (in #{time_elapsed})"
+        zstyle ':notify:*' success-title "Command finished (in #{time_elapsed})"
 
 - Change the notifications icons for failure or success. Provide the path to an
   image, or an URL if you are on macOS.

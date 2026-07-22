@@ -51,10 +51,10 @@ function _set_defaults() {
     zstyle ':notify:*' notifier zsh-notify
     zstyle ':notify:*' expire-time 1000
     zstyle ':notify:*' app-name ''
-    zstyle ':notify:*' success-title 'Command succeeded (in #{time_elapsed} seconds)'
+    zstyle ':notify:*' success-title 'Command succeeded (in #{time_elapsed})'
     zstyle ':notify:*' success-sound 'Submarine'
     zstyle ':notify:*' success-icon ''
-    zstyle ':notify:*' error-title 'Command failed (in #{time_elapsed} seconds)'
+    zstyle ':notify:*' error-title 'Command failed (in #{time_elapsed})'
     zstyle ':notify:*' error-sound 'Basso'
     zstyle ':notify:*' error-icon ''
     zstyle ':notify:*' disable-urgent no
