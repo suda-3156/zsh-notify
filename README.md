@@ -1,20 +1,65 @@
+## About this fork
+
+This is a personal fork of [zsh-notify](https://github.com/marzocchi/zsh-notify).
+It is not intended to be merged back upstream. It branches from upstream
+`master` at `9c1dac8` (2023-04-30), which is still upstream's latest commit.
+The usage sections right below the introduction describe the fork's features;
+everything after the horizontal rule is upstream's. Its install instructions
+point to upstream, which does not include the changes below, so install
+`suda-3156/zsh-notify` instead.
+
+### Changes from upstream
+
+Behavior:
+
+- **Ghostty and WezTerm support** on macOS, alongside Terminal.app and iTerm2.
+- **Command skip list**: `ZSH_NOTIFY_SKIP_NOTIFY_COMMANDS` holds commands
+  that never notify, matched by prefix after alias expansion and checked
+  before `blacklist-regex`. It ships with a default list (`git`, `nvim`,
+  `ssh` and others). The idea comes from
+  [this post](https://eiji.page/blog/zsh-long-command-notify/).
+- **Changed defaults**: `command-complete-timeout` is 10 instead of 30,
+  `expire-time` is 1000 instead of 0, the titles read "Command succeeded" and
+  "Command failed", the sounds are `Submarine` and `Basso`, `enable-on-ssh` is
+  on and `always-notify-on-failure` is off.
+- **Configuration validation**: loading the plugin warns about zstyles the
+  current terminal or platform does not support (toggle with
+  `show-config-validation`). `zsh-notify-list-supported-features` prints the
+  support matrix.
+- **tmux bell**: notifying inside tmux rings the bell in the command's pane,
+  so a background window gets `window_bell_flag` and the status line can mark
+  it (toggle with `tmux-bell`). The bell is written to the pane's TTY, so it
+  also works when the caller captures stdout, as Claude Code hooks do.
+- **`zsh-notify-list-sounds`** picks a macOS system sound with fzf, previewing
+  each one, and prints the zstyle to set it.
+- **The notifier function is renamed** from `zsh-notify` to
+  `notifier-zsh-notify`, and the `notifier` zstyle default follows. A
+  configuration that sets `notifier` to `zsh-notify` must be updated.
+
+Additions:
+
+- **`zsh-notify` CLI** (`bin/zsh-notify`, added to `PATH` by the plugin)
+  sends a notification from scripts and hooks. It runs non-interactively, so
+  it uses its own defaults and options rather than the zstyles in `.zshrc`.
+- **Notification hooks**: functions registered with
+  `zsh-notify-register-hook` run after every notification the plugin sends.
+  Registration lives in the shell, so hooks registered in `.zshrc` do not run
+  for the CLI.
+
+Development:
+
+- The shell scripts are formatted with 4-space indentation, and zsh-only
+  syntax was replaced with common syntax where it was not needed.
+- **No tests were added for the fork's changes.** `tests/` is upstream's and
+  covers only upstream behavior.
+
 zsh-notify
 ===
 
 Desktop notifications for long-running commands in ZSH.
 
-Note
+Fork usage
 ---
-
-Changes from the original [marzocchi/zsh-notify](https://github.com/marzocchi/zsh-notify).
-
-- Added `SKIP_NOTIFY_COMMANDS` for easily manage blacklist. [Original](https://eiji.page/blog/zsh-long-command-notify/)
-- Changed some default configs
-- Support WezTerm and Ghostty
-- Notify if the configuration is not available in the environment
-- Set tmux's `window_bell_flag` to `1` when notifying in tmux
-- CLI entry point for programmatic notifications
-- Hook system for custom notification handling
 
 ### Custom configuration
 
