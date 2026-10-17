@@ -100,12 +100,13 @@ EXAMPLES:
     zsh-notify -i /path/to/icon.png "Download complete"
 
 CONFIGURATION:
-    The CLI respects zstyle configuration from ~/.zshrc:
-    
-    zstyle ':notify:*' success-sound "Glass"
-    zstyle ':notify:*' error-sound "Basso"
-    zstyle ':notify:*' success-icon "/path/to/icon.png"
-    zstyle ':notify:*' activate-terminal yes
+    The CLI runs non-interactively and does not read ~/.zshrc, so zstyles
+    and hooks set there do not apply. It uses its own defaults; override
+    them with the options above:
+
+    zsh-notify -s Glass "Build completed"           # instead of success-sound
+    zsh-notify -i /path/to/icon.png "Done"          # instead of success-icon
+    zsh-notify -a "Build completed"                 # instead of activate-terminal
 
 EXIT STATUS:
     0    Notification sent successfully
