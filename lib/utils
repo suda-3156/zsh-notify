@@ -16,6 +16,16 @@ function current-tty {
     fi
 }
 
+# Ring the bell in the current TMUX pane.
+# Write to the pane's TTY because stdout may not be the terminal, e.g. when
+# the CLI runs from another program's hook that captures its output.
+function ring-tmux-bell {
+    local pane_tty
+    pane_tty=$(tmux display-message -p -t "$TMUX_PANE" '#{pane_tty}') || return 1
+    [[ -w "$pane_tty" ]] || return 1
+    printf '\a' > "$pane_tty"
+}
+
 # Exit with 0 if given TMUX pane is the active one.
 function is-current-tmux-pane-active {
     is-inside-tmux || return 1

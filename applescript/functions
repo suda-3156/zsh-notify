@@ -113,7 +113,7 @@ function notifier-zsh-notify() {
 
     # Trigger tmux bell if inside tmux and enabled
     if zstyle -t ':notify:' tmux-bell && is-inside-tmux; then
-        printf "\a"
+        ring-tmux-bell
     fi
 
     # Run registered hooks

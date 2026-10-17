@@ -60,7 +60,7 @@ function _set_defaults() {
     zstyle ':notify:*' error-icon ''
     zstyle ':notify:*' disable-urgent no
     zstyle ':notify:*' activate-terminal no
-    zstyle ':notify:*' tmux-bell no
+    zstyle ':notify:*' tmux-bell yes
 }
 
 function show_usage() {
