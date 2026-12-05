@@ -3,23 +3,6 @@
 # Feature support matrix for different terminals and platforms.
 # This defines which features are supported by which terminal/platform combinations.
 
-# Get the current terminal type
-function _zsh-notify-get-terminal-type() {
-    if [[ "$TERM_PROGRAM" == 'iTerm.app' ]] || [[ -n "$ITERM_SESSION_ID" ]]; then
-        echo "iterm2"
-    elif [[ "$TERM_PROGRAM" == 'Apple_Terminal' ]] || [[ -n "$TERM_SESSION_ID" ]]; then
-        echo "apple-terminal"
-    elif [[ "$TERM_PROGRAM" == "ghostty" ]] || [[ -n "$GHOSTTY_RESOURCES_DIR" ]]; then
-        echo "ghostty"
-    elif [[ "$TERM_PROGRAM" == "WezTerm" ]]; then
-        echo "wezterm"
-    elif [[ "$DISPLAY" != '' ]] && command -v xdotool > /dev/null 2>&1 && command -v wmctrl > /dev/null 2>&1; then
-        echo "linux-x11"
-    else
-        echo "unknown"
-    fi
-}
-
 # Get the current platform type
 function _zsh-notify-get-platform() {
     if [[ "$OSTYPE" == darwin* ]]; then
@@ -38,7 +21,7 @@ function _zsh-notify-is-feature-supported() {
     local feature="$1"
     local terminal_type platform
     
-    terminal_type=$(_zsh-notify-get-terminal-type)
+    terminal_type=$(terminal-type)
     platform=$(_zsh-notify-get-platform)
     
     case "$feature" in
@@ -95,7 +78,7 @@ function _zsh-notify-validate-config() {
     local warnings=()
     local terminal_type platform
     
-    terminal_type=$(_zsh-notify-get-terminal-type)
+    terminal_type=$(terminal-type)
     platform=$(_zsh-notify-get-platform)
     
     # Check activate-terminal
@@ -164,7 +147,7 @@ function _zsh-notify-validate-config() {
 function zsh-notify-list-supported-features() {
     local terminal_type platform
     
-    terminal_type=$(_zsh-notify-get-terminal-type)
+    terminal_type=$(terminal-type)
     platform=$(_zsh-notify-get-platform)
     
     echo "Terminal: $terminal_type"

@@ -17,16 +17,12 @@ source "$plugin_dir"/lib/hooks
 function _load_notifier() {
     if [[ "$OSTYPE" == darwin* ]]; then
         # macOS - check if any supported terminal
-        if [[ -n "$ITERM_SESSION_ID" ]] \
-            || [[ "$TERM_PROGRAM" == "iTerm.app" ]] \
-            || [[ -n "$GHOSTTY_RESOURCES_DIR" ]] \
-            || [[ "$TERM_PROGRAM" == "ghostty" ]] \
-            || [[ -n "$TERM_SESSION_ID" ]] \
-            || [[ "$TERM_PROGRAM" == "WezTerm" ]] \
-            || [[ "$TERM_PROGRAM" == "Apple_Terminal" ]]; then
-            source "$plugin_dir"/applescript/functions
-            return 0
-        fi
+        case "$(terminal-type)" in
+            iterm2|apple-terminal|ghostty|wezterm)
+                source "$plugin_dir"/applescript/functions
+                return 0
+                ;;
+        esac
         # Even if not in a terminal, try to use terminal-notifier directly
         if command -v terminal-notifier > /dev/null 2>&1; then
             source "$plugin_dir"/applescript/functions

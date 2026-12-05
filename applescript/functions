@@ -26,17 +26,11 @@ function is-terminal-active() {
     function is-terminal-window-active {
         local term
 
-        if [[ "$TERM_PROGRAM" == 'iTerm.app' ]] || [[ -n "$ITERM_SESSION_ID" ]]; then
-            term=iterm2
-        elif [[ "$TERM_PROGRAM" == 'Apple_Terminal' ]] || [[ -n "$TERM_SESSION_ID" ]]; then
-            term=apple-terminal
-        elif [[ "$TERM_PROGRAM" == "ghostty" ]] || [[ -n "$GHOSTTY_RESOURCES_DIR" ]]; then
-            term=ghostty
-        elif [[ "$TERM_PROGRAM" == "WezTerm" ]]; then
-            term=wezterm
-        else
-            return 2
-        fi
+        term=$(terminal-type)
+        case "$term" in
+            iterm2|apple-terminal|ghostty|wezterm) ;;
+            *) return 2 ;;
+        esac
 
         run-applescript is-"$term"-active "$(current-tty)"
     }
@@ -78,15 +72,12 @@ function notifier-zsh-notify() {
 
     title=$(notification-title "$type" time_elapsed "$time_elapsed")
 
-    if [[ "$TERM_PROGRAM" == 'iTerm.app' ]] || [[ -n "$ITERM_SESSION_ID" ]]; then
-        app_id="com.googlecode.iterm2"
-    elif [[ "$TERM_PROGRAM" == 'Apple_Terminal' ]] || [[ -n "$TERM_SESSION_ID" ]]; then
-        app_id="com.apple.terminal"
-    elif [[ "$TERM_PROGRAM" == "ghostty" ]] || [[ -n "$GHOSTTY_RESOURCES_DIR" ]]; then
-        app_id="com.mitchellh.ghostty"
-    elif [[ "$TERM_PROGRAM" == "WezTerm" ]]; then
-        app_id="com.github.wez.wezterm"
-    fi
+    case "$(terminal-type)" in
+        iterm2) app_id="com.googlecode.iterm2" ;;
+        apple-terminal) app_id="com.apple.terminal" ;;
+        ghostty) app_id="com.mitchellh.ghostty" ;;
+        wezterm) app_id="com.github.wez.wezterm" ;;
+    esac
 
     app_id_option=()
     if [[ -n "$app_id" ]]; then

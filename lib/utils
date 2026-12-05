@@ -7,6 +7,24 @@ function is-inside-tmux {
     [[ "$TMUX" != "" ]]
 }
 
+# Print the terminal running the current shell: one of iterm2,
+# apple-terminal, ghostty, wezterm, linux-x11 or unknown.
+function terminal-type {
+    if [[ "$TERM_PROGRAM" == 'iTerm.app' ]] || [[ -n "$ITERM_SESSION_ID" ]]; then
+        echo "iterm2"
+    elif [[ "$TERM_PROGRAM" == 'Apple_Terminal' ]] || [[ -n "$TERM_SESSION_ID" ]]; then
+        echo "apple-terminal"
+    elif [[ "$TERM_PROGRAM" == "ghostty" ]] || [[ -n "$GHOSTTY_RESOURCES_DIR" ]]; then
+        echo "ghostty"
+    elif [[ "$TERM_PROGRAM" == "WezTerm" ]]; then
+        echo "wezterm"
+    elif [[ "$DISPLAY" != '' ]] && command -v xdotool > /dev/null 2>&1 && command -v wmctrl > /dev/null 2>&1; then
+        echo "linux-x11"
+    else
+        echo "unknown"
+    fi
+}
+
 # Find the TTY for the current shell, also accounting for TMUX.
 function current-tty {
     if is-inside-tmux; then

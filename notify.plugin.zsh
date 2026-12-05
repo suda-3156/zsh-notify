@@ -7,6 +7,8 @@ if [[ -d "$plugin_dir/bin" ]] && [[ ":$PATH:" != *":$plugin_dir/bin:"* ]]; then
     export PATH="$plugin_dir/bin:$PATH"
 fi
 
+source "$plugin_dir"/lib/utils
+
 # Source feature support functions
 source "$plugin_dir"/lib/feature-support
 
@@ -15,14 +17,10 @@ source "$plugin_dir"/lib/hooks
 
 # Check if running on a supported macOS terminal
 function _zsh-notify-is-macos-terminal() {
-    # Check environment variables for each terminal
-    [[ -n "$ITERM_SESSION_ID" ]] \
-        || [[ "$TERM_PROGRAM" == "iTerm.app" ]] \
-        || [[ -n "$GHOSTTY_RESOURCES_DIR" ]] \
-        || [[ "$TERM_PROGRAM" == "ghostty" ]] \
-        || [[ -n "$TERM_SESSION_ID" ]] \
-        || [[ "$TERM_PROGRAM" == "WezTerm" ]] \
-        || [[ "$TERM_PROGRAM" == "Apple_Terminal" ]]
+    case "$(terminal-type)" in
+        iterm2|apple-terminal|ghostty|wezterm) return 0 ;;
+        *) return 1 ;;
+    esac
 }
 
 if _zsh-notify-is-macos-terminal; then
