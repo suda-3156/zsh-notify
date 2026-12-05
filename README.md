@@ -83,6 +83,11 @@ ZSH_NOTIFY_SKIP_NOTIFY_COMMANDS=()
 
 ### tmux
 
+Inside tmux, the terminal is the one attached to the session, as tmux reports
+it in `client_termtype`, so the focus check and the app a notification opens
+follow the terminal you attach from. When tmux has no client or cannot report
+the terminal, as with Terminal.app, the environment decides.
+
 When a notification is sent inside tmux, the bell rings in the command's pane,
 so a background window gets `window_bell_flag`. With tmux's default
 `window-status-bell-style` the window is highlighted in the status line; to

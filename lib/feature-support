@@ -80,7 +80,13 @@ function _zsh-notify-validate-config() {
     
     terminal_type=$(terminal-type)
     platform=$(_zsh-notify-get-platform)
-    
+
+    # A tmux session with no client attached has no terminal to validate
+    # against yet, and the terminal may change on every attach.
+    if is-inside-tmux && [[ "$terminal_type" == "unknown" ]]; then
+        return
+    fi
+
     # Check activate-terminal
     if zstyle -t ':notify:*' activate-terminal; then
         _zsh-notify-is-feature-supported "activate-terminal"

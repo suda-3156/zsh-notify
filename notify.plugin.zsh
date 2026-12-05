@@ -15,8 +15,14 @@ source "$plugin_dir"/lib/feature-support
 # Source hook system
 source "$plugin_dir"/lib/hooks
 
-# Check if running on a supported macOS terminal
+# Check if running on a supported macOS terminal. Inside tmux on macOS, assume
+# so: a detached session has no client to ask yet, and the terminal is checked
+# again on every notification.
 function _zsh-notify-is-macos-terminal() {
+    if [[ "$OSTYPE" == darwin* ]] && is-inside-tmux; then
+        return 0
+    fi
+
     case "$(terminal-type)" in
         iterm2|apple-terminal|ghostty|wezterm) return 0 ;;
         *) return 1 ;;

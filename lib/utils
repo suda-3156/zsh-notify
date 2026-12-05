@@ -9,7 +9,21 @@ function is-inside-tmux {
 
 # Print the terminal running the current shell: one of iterm2,
 # apple-terminal, ghostty, wezterm, linux-x11 or unknown.
+#
+# Inside tmux, ask tmux for the terminal of the attached client instead of
+# reading the environment: tmux sets TERM_PROGRAM to "tmux", and the other
+# variables come from whichever terminal started the tmux server. The client
+# is the one current-tty picks. Fall back to the environment when there is no
+# client or it does not report its type (Apple Terminal does not).
 function terminal-type {
+    if is-inside-tmux; then
+        case "$(tmux display-message -p '#{client_termtype}' 2> /dev/null)" in
+            iTerm2*) echo "iterm2"; return ;;
+            ghostty*) echo "ghostty"; return ;;
+            WezTerm*) echo "wezterm"; return ;;
+        esac
+    fi
+
     if [[ "$TERM_PROGRAM" == 'iTerm.app' ]] || [[ -n "$ITERM_SESSION_ID" ]]; then
         echo "iterm2"
     elif [[ "$TERM_PROGRAM" == 'Apple_Terminal' ]] || [[ -n "$TERM_SESSION_ID" ]]; then

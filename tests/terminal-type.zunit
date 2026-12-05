@@ -1,0 +1,78 @@
+#!/usr/bin/env zunit
+
+@setup {
+  load ../lib/utils
+
+  unset TERM_PROGRAM ITERM_SESSION_ID TERM_SESSION_ID GHOSTTY_RESOURCES_DIR DISPLAY
+  unset WEZTERM_PANE TMUX
+  client_termtype=''
+
+  function tmux {
+    echo "$client_termtype"
+  }
+}
+
+@test 'terminal-type: tmux - Ghostty client on a server started from WezTerm' {
+  TMUX=/tmp/tmux-test/default,1,0
+  TERM_PROGRAM=tmux
+  WEZTERM_PANE=0
+  client_termtype='ghostty 1.4.0'
+
+  run terminal-type
+
+  assert $state equals 0
+  assert "$output" same_as "ghostty"
+}
+
+@test 'terminal-type: tmux - WezTerm client' {
+  TMUX=/tmp/tmux-test/default,1,0
+  TERM_PROGRAM=tmux
+  client_termtype='WezTerm 20261026-082628-e68a8ec2'
+
+  run terminal-type
+
+  assert $state equals 0
+  assert "$output" same_as "wezterm"
+}
+
+@test 'terminal-type: tmux - iTerm2 client' {
+  TMUX=/tmp/tmux-test/default,1,0
+  TERM_PROGRAM=tmux
+  client_termtype='iTerm2 3.5.0'
+
+  run terminal-type
+
+  assert $state equals 0
+  assert "$output" same_as "iterm2"
+}
+
+@test 'terminal-type: tmux - falls back to the environment without a client type' {
+  TMUX=/tmp/tmux-test/default,1,0
+  TERM_PROGRAM=tmux
+  GHOSTTY_RESOURCES_DIR=/Applications/Ghostty.app/Contents/Resources/ghostty
+
+  run terminal-type
+
+  assert $state equals 0
+  assert "$output" same_as "ghostty"
+}
+
+@test 'terminal-type: tmux - unknown without a client type or environment' {
+  TMUX=/tmp/tmux-test/default,1,0
+  TERM_PROGRAM=tmux
+
+  run terminal-type
+
+  assert $state equals 0
+  assert "$output" same_as "unknown"
+}
+
+@test 'terminal-type: outside tmux - ignores tmux' {
+  TERM_PROGRAM=WezTerm
+  client_termtype='ghostty 1.4.0'
+
+  run terminal-type
+
+  assert $state equals 0
+  assert "$output" same_as "wezterm"
+}
